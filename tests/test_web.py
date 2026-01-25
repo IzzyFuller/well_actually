@@ -1,22 +1,23 @@
-"""Tests for the web adapter."""
+"""Tests for the web adapter - parameterized across repository adapters."""
 
+from unittest.mock import patch
 from uuid import uuid4
 
-import pytest
 from fastapi.testclient import TestClient
 
-from src.adapters.repository import InMemoryTodoRepository
-from src.adapters.web import create_app
-from src.use_cases.todo_service import TodoService
+from src.main import main
 
 
-@pytest.fixture
-def client() -> TestClient:
-    """Create a test client with in-memory repository."""
-    repo = InMemoryTodoRepository()
-    service = TodoService(repo)
-    app = create_app(service)
-    return TestClient(app)
+class TestMain:
+    """Test the composition root wiring."""
+
+    def test_main_wires_and_runs(self) -> None:
+        """Main wires repo -> service -> app and runs server."""
+        with patch("src.main.uvicorn.run") as mock_run:
+            main()
+            mock_run.assert_called_once()
+            assert mock_run.call_args[1]["host"] == "0.0.0.0"
+            assert mock_run.call_args[1]["port"] == 8000
 
 
 class TestWebAdapter:
