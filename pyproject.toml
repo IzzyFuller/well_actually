@@ -1,0 +1,64 @@
+[project]
+name = "todo-benchmark"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=6.0.0",
+    "httpx>=0.28.0",
+    "ruff>=0.9.0",
+    "import-linter>=2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "class.*Protocol.*:",
+    "@abstractmethod",
+]
+omit = [
+    "*/__init__.py",
+    "tests/*",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PTH"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.importlinter]
+root_package = "src"
+
+[[tool.importlinter.contracts]]
+name = "Core has no dependencies on adapters"
+type = "forbidden"
+source_modules = ["src.core"]
+forbidden_modules = ["src.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "Use cases don't depend on adapters"
+type = "forbidden"
+source_modules = ["src.use_cases"]
+forbidden_modules = ["src.adapters"]
